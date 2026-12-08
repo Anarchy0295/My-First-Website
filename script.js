@@ -76,9 +76,13 @@
   };
 
   const scheduleStrike = () => {
-    const delay = 1100 + Math.random() * 3500;
+    // Shorten the gap between flashes and sometimes add a quick follow-up bolt.
+    const delay = 550 + Math.random() * 1700;
     setTimeout(() => {
       triggerStrike();
+      if (Math.random() < 0.4) {
+        setTimeout(triggerStrike, 120 + Math.random() * 220);
+      }
       scheduleStrike();
     }, delay);
   };

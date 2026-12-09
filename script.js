@@ -9,6 +9,125 @@
   const interestInput = document.querySelector('#interest-input');
   const interestList = document.querySelector('#interest-list');
 
+  // Add a homepage weather box. Open-Meteo provides location search and weather without an API key.
+  if (welcomeMessage) {
+    const weatherStyle = document.createElement('style');
+    weatherStyle.textContent = `
+      .weather-card {
+        grid-column: 2;
+        grid-row: 3;
+        width: 100%;
+        margin: 0;
+      }
+      .weather-form { display: grid; gap: var(--space-1); }
+      .weather-form .input-row { align-items: stretch; }
+      .weather-form input { flex: 1; }
+      .weather-result {
+        min-height: 1.75em;
+        margin: var(--space-2) 0 0;
+        color: var(--muted);
+      }
+      .weather-form button:disabled { cursor: wait; opacity: 0.7; }
+      @media (max-width: 700px) {
+        .weather-card { grid-column: 1; grid-row: auto; }
+        .weather-form .input-row { flex-direction: column; }
+      }
+    `;
+    document.head.appendChild(weatherStyle);
+
+    const weatherCard = document.createElement('section');
+    weatherCard.className = 'card interactive-card weather-card';
+    weatherCard.setAttribute('aria-labelledby', 'weather-heading');
+
+    const weatherHeading = document.createElement('h2');
+    weatherHeading.id = 'weather-heading';
+    weatherHeading.textContent = 'Weather';
+
+    const weatherForm = document.createElement('form');
+    weatherForm.className = 'weather-form';
+
+    const cityLabel = document.createElement('label');
+    cityLabel.htmlFor = 'weather-city';
+    cityLabel.textContent = 'Check the current weather for a city:';
+
+    const inputRow = document.createElement('div');
+    inputRow.className = 'input-row';
+
+    const cityInput = document.createElement('input');
+    cityInput.id = 'weather-city';
+    cityInput.type = 'search';
+    cityInput.placeholder = 'Enter a city';
+    cityInput.autocomplete = 'off';
+    cityInput.required = true;
+
+    const weatherButton = document.createElement('button');
+    weatherButton.type = 'submit';
+    weatherButton.textContent = 'Get weather';
+
+    const weatherResult = document.createElement('p');
+    weatherResult.className = 'weather-result';
+    weatherResult.setAttribute('aria-live', 'polite');
+    weatherResult.textContent = 'Enter a city to see the temperature in °C and °F.';
+
+    inputRow.append(cityInput, weatherButton);
+    weatherForm.append(cityLabel, inputRow);
+    weatherCard.append(weatherHeading, weatherForm, weatherResult);
+    document.querySelector('main')?.appendChild(weatherCard);
+
+    const weatherDescriptions = {
+      0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+      45: 'Fog', 48: 'Rime fog', 51: 'Light drizzle', 53: 'Moderate drizzle',
+      55: 'Dense drizzle', 56: 'Light freezing drizzle', 57: 'Dense freezing drizzle',
+      61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain',
+      66: 'Light freezing rain', 67: 'Heavy freezing rain', 71: 'Slight snow',
+      73: 'Moderate snow', 75: 'Heavy snow', 77: 'Snow grains',
+      80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+      85: 'Slight snow showers', 86: 'Heavy snow showers', 95: 'Thunderstorm',
+      96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail'
+    };
+
+    weatherForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const city = cityInput.value.trim();
+      if (!city) return;
+
+      weatherButton.disabled = true;
+      weatherResult.textContent = 'Loading weather…';
+      try {
+        const geocodingUrl = new URL('https://geocoding-api.open-meteo.com/v1/search');
+        geocodingUrl.search = new URLSearchParams({ name: city, count: '1', language: 'en', format: 'json' });
+        const locationResponse = await fetch(geocodingUrl);
+        if (!locationResponse.ok) throw new Error('Could not search for that city. Try again.');
+        const locationData = await locationResponse.json();
+        const location = locationData.results?.[0];
+        if (!location) throw new Error('City not found. Check the spelling and try again.');
+
+        const forecastUrl = new URL('https://api.open-meteo.com/v1/forecast');
+        forecastUrl.search = new URLSearchParams({
+          latitude: String(location.latitude),
+          longitude: String(location.longitude),
+          current: 'temperature_2m,weather_code',
+          temperature_unit: 'celsius'
+        });
+        const weatherResponse = await fetch(forecastUrl);
+        if (!weatherResponse.ok) throw new Error('Weather data is unavailable right now. Try again.');
+        const weatherData = await weatherResponse.json();
+        const current = weatherData.current;
+        const celsius = current?.temperature_2m;
+        if (typeof celsius !== 'number') throw new Error('Weather data is unavailable right now. Try again.');
+
+        const fahrenheit = (celsius * 9 / 5) + 32;
+        const description = weatherDescriptions[current.weather_code] || 'Current conditions';
+        const place = [location.name, location.country].filter(Boolean).join(', ');
+        weatherResult.textContent = `${place}: ${description} — ${Math.round(celsius)} °C / ${Math.round(fahrenheit)} °F`;
+      } catch (error) {
+        weatherResult.textContent = error.message || 'Unable to load weather. Please try again.';
+      } finally {
+        weatherButton.disabled = false;
+      }
+    });
+  }
+
   const welcomeMessages = [
     'Thanks for visiting! Take a look around and explore the projects page.',
     'Fun fact: this page now uses JavaScript to respond to your clicks and typing.',

@@ -6,6 +6,7 @@
   <title>Hello, My Name is Mike Frazer! - About Me</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="about-layout.css">
+  <script src="script.js" defer></script>
   <style>
     .contact-panel {
       padding: clamp(16px, 2.5vw, 32px);
@@ -178,7 +179,7 @@
         <li>Gaming</li>
         <li>Soccer</li>
       </ul>
-      <p>My hobbies include gaming, cooking and baking, coding, and playing soccer. I enjoy gaming because it allows me to have fun, challenge myself, and explore different worlds. Cooking and baking help me relax and be creative, while coding gives me a way to build things and solve problems. Soccer is one of my favorite ways to stay active and competitive.</p>
+      <p>My hobbies include gaming, cooking and baking, coding, and playing soccer. I enjoy gaming because it allows me to have fun, challenge myself, and explore different worlds. Cooking and baking let me be creative and make things others can enjoy. Coding gives me the chance to solve problems and build useful projects, and soccer keeps me active while working with others as a team.</p>
 
       <h3>Where I Grew Up</h3>
       <p>I have lived in many different places in my life. Some places I have lived are California, Vegas, and Utah.</p>
@@ -186,7 +187,7 @@
 
     <section class="card">
       <h2>My Goals</h2>
-      <p>My goals for the future are to own two cars and a house, and to travel to the countries I’ve always wanted to visit, such as Japan, Australia, and Egypt. I also plan on settling down and hopefully being able to have kids of my own one day, along with being able to travel with my family to many places too.</p>
+      <p>My goals for the future are to own two cars and a house, and to travel to the countries I’ve always wanted to visit, such as Japan, Australia, and Egypt. I also plan on settling down and having a family someday.</p>
     </section>
 
     <section class="contact-panel" aria-labelledby="contact-heading">
@@ -254,18 +255,9 @@
       ];
 
       const validationMessage = (input) => {
-        if (input.validity.valueMissing) {
-          return 'This field is required.';
-        }
-
-        if (input.validity.typeMismatch) {
-          return 'Enter a valid email address, such as name@example.com.';
-        }
-
-        if (input.validity.tooLong) {
-          return `Use ${input.maxLength} characters or fewer.`;
-        }
-
+        if (input.validity.valueMissing) return 'This field is required.';
+        if (input.validity.typeMismatch) return 'Enter a valid email address, such as name@example.com.';
+        if (input.validity.tooLong) return `Use ${input.maxLength} characters or fewer.`;
         return '';
       };
 

@@ -1,4 +1,4 @@
-// Keep the interactive features on the homepage in one external script.
+// Shared interactive lightning, plus homepage-only interactive controls.
 (() => {
   const body = document.body;
   const welcomeMessage = document.querySelector('#welcome-message');
@@ -16,47 +16,53 @@
   ];
   let welcomeMessageIndex = 0;
 
-  welcomeButton.addEventListener('click', () => {
-    welcomeMessage.textContent = welcomeMessages[welcomeMessageIndex];
-    welcomeMessageIndex = (welcomeMessageIndex + 1) % welcomeMessages.length;
-  });
+  if (welcomeButton && welcomeMessage) {
+    welcomeButton.addEventListener('click', () => {
+      welcomeMessage.textContent = welcomeMessages[welcomeMessageIndex];
+      welcomeMessageIndex = (welcomeMessageIndex + 1) % welcomeMessages.length;
+    });
+  }
 
-  favoriteInput.addEventListener('input', () => {
-    const typedText = favoriteInput.value.trim();
-    livePreview.textContent = typedText || 'Your words will appear here, with a live style change.';
-    livePreview.classList.toggle('has-input', typedText.length > 0);
-  });
+  if (favoriteInput && livePreview) {
+    favoriteInput.addEventListener('input', () => {
+      const typedText = favoriteInput.value.trim();
+      livePreview.textContent = typedText || 'Your words will appear here, with a live style change.';
+      livePreview.classList.toggle('has-input', typedText.length > 0);
+    });
+  }
 
-  interestForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const interest = interestInput.value.trim();
+  if (interestForm && interestInput && interestList) {
+    interestForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const interest = interestInput.value.trim();
 
-    if (!interest) {
+      if (!interest) {
+        interestInput.focus();
+        return;
+      }
+
+      const item = document.createElement('li');
+      const label = document.createElement('span');
+      const removeButton = document.createElement('button');
+
+      label.textContent = interest;
+      removeButton.type = 'button';
+      removeButton.className = 'remove-interest';
+      removeButton.textContent = 'Remove';
+      removeButton.setAttribute('aria-label', `Remove ${interest}`);
+      item.appendChild(label);
+      item.appendChild(removeButton);
+      interestList.appendChild(item);
+      interestInput.value = '';
       interestInput.focus();
-      return;
-    }
+    });
 
-    const item = document.createElement('li');
-    const label = document.createElement('span');
-    const removeButton = document.createElement('button');
-
-    label.textContent = interest;
-    removeButton.type = 'button';
-    removeButton.className = 'remove-interest';
-    removeButton.textContent = 'Remove';
-    removeButton.setAttribute('aria-label', `Remove ${interest}`);
-    item.appendChild(label);
-    item.appendChild(removeButton);
-    interestList.appendChild(item);
-    interestInput.value = '';
-    interestInput.focus();
-  });
-
-  interestList.addEventListener('click', (event) => {
-    if (event.target.matches('.remove-interest')) {
-      event.target.closest('li').remove();
-    }
-  });
+    interestList.addEventListener('click', (event) => {
+      if (event.target.matches('.remove-interest')) {
+        event.target.closest('li').remove();
+      }
+    });
+  }
 
   // Add brief, branching bolts wherever the visitor clicks or taps.
   const lightningStyle = document.createElement('style');
@@ -122,7 +128,6 @@
     mainBolt.setAttribute('d', makeBoltPath(startX, endX, 220, 7));
     svg.appendChild(mainBolt);
 
-    // Add two small offshoots to make each strike feel distinct.
     for (let branch = 0; branch < 2; branch += 1) {
       const branchPath = document.createElementNS(svgNamespace, 'path');
       const branchY = 60 + Math.random() * 120;
@@ -147,7 +152,7 @@
     void body.offsetWidth;
     body.classList.add('storm-strike');
     window.setTimeout(() => body.classList.remove('storm-strike'), 420);
-    createLightning(x, y);
+    if (event) createLightning(x, y);
   };
 
   window.addEventListener('pointerdown', triggerStrike, { passive: true });

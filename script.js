@@ -183,6 +183,61 @@
     });
   }
 
+  // Create a short, quiet thunder rumble with Web Audio after each user click.
+  let thunderAudioContext;
+  let thunderNoiseBuffer;
+  const playThunder = () => {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+
+      thunderAudioContext ||= new AudioContext();
+      const audio = thunderAudioContext;
+      if (audio.state === 'suspended') void audio.resume();
+
+      if (!thunderNoiseBuffer) {
+        const bufferLength = Math.floor(audio.sampleRate * 1.2);
+        thunderNoiseBuffer = audio.createBuffer(1, bufferLength, audio.sampleRate);
+        const samples = thunderNoiseBuffer.getChannelData(0);
+        for (let index = 0; index < bufferLength; index += 1) {
+          samples[index] = (Math.random() * 2 - 1) * (1 - index / bufferLength);
+        }
+      }
+
+      const now = audio.currentTime;
+      const noise = audio.createBufferSource();
+      const lowPass = audio.createBiquadFilter();
+      const rumbleGain = audio.createGain();
+      noise.buffer = thunderNoiseBuffer;
+      lowPass.type = 'lowpass';
+      lowPass.frequency.setValueAtTime(170 + Math.random() * 90, now);
+      rumbleGain.gain.setValueAtTime(0.0001, now);
+      rumbleGain.gain.exponentialRampToValueAtTime(0.16, now + 0.035);
+      rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+      noise.connect(lowPass);
+      lowPass.connect(rumbleGain);
+      rumbleGain.connect(audio.destination);
+      noise.start(now);
+      noise.stop(now + 1.1);
+
+      const bass = audio.createOscillator();
+      const bassGain = audio.createGain();
+      bass.type = 'sine';
+      bass.frequency.setValueAtTime(58, now);
+      bass.frequency.exponentialRampToValueAtTime(32, now + 0.8);
+      bassGain.gain.setValueAtTime(0.0001, now);
+      bassGain.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
+      bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+      bass.connect(bassGain);
+      bassGain.connect(audio.destination);
+      bass.start(now);
+      bass.stop(now + 0.9);
+    } catch {
+      // Sound is optional; unsupported or blocked audio should not affect the page.
+    }
+  };
+  document.addEventListener('click', playThunder);
+
   // Add brief, branching bolts wherever the visitor clicks or taps.
   const lightningStyle = document.createElement('style');
   lightningStyle.textContent = `

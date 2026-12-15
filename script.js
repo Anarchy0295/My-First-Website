@@ -38,7 +38,7 @@
           <button type="submit">Get weather</button>
         </div>
       </form>
-      <p class="weather-result" aria-live="polite">Enter a city to see the temperature in °C and °F.</p>
+      <p class="weather-result" aria-live="polite">Enter a city to see the temperature in °F and °C.</p>
     `;
     document.querySelector('main')?.appendChild(weatherCard);
 
@@ -84,7 +84,7 @@
         const fahrenheit = (celsius * 9 / 5) + 32;
         const description = weatherDescriptions[current.weather_code] || 'Current conditions';
         const place = [location.name, location.country].filter(Boolean).join(', ');
-        weatherResult.textContent = `${place}: ${description} — ${Math.round(celsius)} °C / ${Math.round(fahrenheit)} °F`;
+        weatherResult.textContent = `${place}: ${description} — ${Math.round(fahrenheit)} °F / ${Math.round(celsius)} °C`;
       } catch (error) {
         weatherResult.textContent = error.message || 'Unable to load weather. Please try again.';
       } finally {
